@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LE GLAUDE — TERMINAL</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060910;--bg2:#0c1018;--bg3:#111722;
+  --border:rgba(255,255,255,0.07);
+  --green:#00e676;--red:#ff3d5a;--yellow:#ffd600;--blue:#2979ff;
+  --text:#cdd6f4;--muted:#45475a;
+  --mm21:#f9e2af;--mm50:#89dceb;--mm200:#cba6f7;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;min-height:100vh;}
+
+/* HEADER */
+#hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 16px;border-bottom:1px solid var(--border);
+  background:rgba(6,9,16,.97);position:sticky;top:0;z-index:200;
+}
+.logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:900;letter-spacing:2px;
+  background:linear-gradient(90deg,var(--green),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sub{font-size:8px;color:var(--muted);letter-spacing:3px;margin-top:2px;}
+.live{width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 10px var(--green);animation:pulse 1.5s infinite;display:inline-block;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.btn-sm{background:transparent;border:1px solid var(--border);color:var(--muted);
+  font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 10px;
+  border-radius:4px;cursor:pointer;letter-spacing:1px;}
+.btn-sm:hover{border-color:rgba(255,255,255,.2);color:var(--text);}
+.btn{background:rgba(0,230,118,.1);border:1px solid var(--green);color:var(--green);
+  font-family:'JetBrains Mono',monospace;font-size:10px;padding:5px 14px;
+  border-radius:5px;cursor:pointer;letter-spacing:1px;}
+.btn:hover{background:rgba(0,230,118,.2);}
+
+/* MACRO BAR */
+#macro{display:flex;gap:5px;padding:6px 16px;overflow-x:auto;
+  border-bottom:1px solid var(--border);background:var(--bg2);scrollbar-width:none;}
+#macro::-webkit-scrollbar{display:none;}
+.pill{flex-shrink:0;background:var(--bg3);border:1px solid var(--border);
+  border-radius:6px;padding:5px 11px;min-width:115px;}
+.pill .lbl{font-size:7px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.pill .val{font-size:13px;font-weight:700;margin-top:1px;}
+.pill .sub{font-size:8px;color:var(--muted);}
+.up{color:var(--green)!important;}.down{color:var(--red)!important;}.neu{color:var(--yellow)!important;}
+
+/* FUNDING ROW */
+#frow{display:flex;gap:4px;padding:5px 16px;overflow-x:auto;
+  border-bottom:1px solid var(--border);background:#080b12;scrollbar-width:none;}
+#frow::-webkit-scrollbar{display:none;}
+.fchip{flex-shrink:0;font-size:9px;padding:3px 9px;border-radius:4px;
+  border:1px solid var(--border);background:var(--bg3);display:flex;gap:6px;align-items:center;}
+.fsym{font-weight:700;color:#fff;letter-spacing:1px;font-size:9px;}
+
+/* TICKER */
+#tkbar{background:#07090e;border-bottom:1px solid var(--border);
+  height:23px;overflow:hidden;position:relative;}
+#tkinner{position:absolute;white-space:nowrap;top:4px;
+  font-size:9px;color:var(--yellow);letter-spacing:1px;animation:scroll 40s linear infinite;}
+@keyframes scroll{from{left:100%;}to{left:-300%;}}
+
+/* CHARTS GRID */
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;}
+.ccard{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.ccard:hover{border-color:rgba(255,255,255,.14);}
+.chdr{display:flex;justify-content:space-between;align-items:center;
+  padding:5px 9px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.35);}
+.csym{font-size:11px;font-weight:700;letter-spacing:1px;color:#fff;}
+.cprice{font-size:12px;font-weight:700;}
+.cchange{font-size:9px;}
+.cbody{position:relative;width:100%;height:200px;}
+.cbody canvas{position:absolute;top:0;left:0;width:100%;height:100%;}
+.cftr{display:flex;justify-content:space-between;align-items:center;
+  padding:3px 9px;border-top:1px solid var(--border);background:rgba(0,0,0,.2);font-size:8px;}
+.mml{display:flex;gap:7px;}
+.mmd{display:inline-block;width:8px;height:2px;border-radius:1px;margin-right:2px;vertical-align:middle;}
+
+/* ALERT */
+#afeed{margin:0 8px 8px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:7px;padding:8px 12px;max-height:100px;overflow-y:auto;}
+#afeed::-webkit-scrollbar{width:3px;}
+#afeed::-webkit-scrollbar-thumb{background:var(--border);}
+.aline{font-size:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+.at{color:var(--muted);margin-right:6px;}
+
+/* TELEGRAM */
+#tgp{margin:6px 8px 0;padding:12px 16px;
+  background:rgba(41,121,255,.05);border:1px solid rgba(41,121,255,.2);
+  border-radius:8px;display:none;}
+#tgp.open{display:block;}
+#tgp label{font-size:8px;color:var(--muted);letter-spacing:2px;display:block;margin-bottom:4px;}
+#tgp input{background:rgba(255,255,255,.04);border:1px solid var(--border);
+  color:var(--text);font-family:'JetBrains Mono',monospace;font-size:11px;
+  padding:5px 10px;border-radius:5px;width:100%;margin-bottom:8px;}
+.tghelp{font-size:9px;color:var(--muted);line-height:1.8;}
+
+@media(max-width:1100px){#grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:800px){#grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:500px){#grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div>
+    <div class="logo">⚡ LE GLAUDE TERMINAL</div>
+    <div class="sub">MULTI-CHART H1 · BINANCE LIVE · ICT MONITORING</div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <span class="live"></span>
+    <span id="lupd" style="font-size:9px;color:var(--green);letter-spacing:1px;">--:--:--</span>
+    <button class="btn-sm" onclick="toggleTg()">⚙ TELEGRAM</button>
+  </div>
+</div>
+
+<!-- TELEGRAM PANEL -->
+<div id="tgp">
+  <div style="font-size:8px;color:var(--blue);letter-spacing:2px;margin-bottom:10px;">CONFIGURATION TELEGRAM</div>
+  <label>BOT TOKEN (via @BotFather sur Telegram)</label>
+  <input id="tgt" placeholder="123456789:ABCdefGHIjklMNOpqrSTUvwxYZ"/>
+  <label>CHAT ID (ton identifiant Telegram)</label>
+  <input id="tgc" placeholder="-1001234567890"/>
+  <div style="display:flex;gap:12px;align-items:flex-start;">
+    <button class="btn" onclick="saveTg()">✓ CONNECTER</button>
+    <div class="tghelp">
+      1. Ouvre Telegram → cherche <b>@BotFather</b> → tape /newbot → copie le token<br>
+      2. Envoie n'importe quel msg à ton bot<br>
+      3. Va sur : api.telegram.org/bot<b>[TOKEN]</b>/getUpdates → copie le champ "id"
+    </div>
+  </div>
+</div>
+
+<!-- MACRO BAR -->
+<div id="macro">
+  <div class="pill"><div class="lbl">Fear &amp; Greed</div><div class="val" id="mfg">...</div><div class="sub" id="mfgs">index</div></div>
+  <div class="pill"><div class="lbl">Coinbase Premium</div><div class="val" id="mcb">...</div><div class="sub" id="mcbs">vs Binance</div></div>
+  <div class="pill"><div class="lbl">BTC Dominance</div><div class="val" id="mdom">...</div><div class="sub">market share</div></div>
+  <div class="pill"><div class="lbl">BTC Liq Longs</div><div class="val down" id="mlql">...</div><div class="sub">24h</div></div>
+  <div class="pill"><div class="lbl">BTC Liq Shorts</div><div class="val up" id="mlqs">...</div><div class="sub">24h</div></div>
+  <div class="pill"><div class="lbl">Polymarket Bull</div><div class="val" id="mpoly">...</div><div class="sub" id="mpolys">sentiment</div></div>
+  <div class="pill"><div class="lbl">CME OI BTC</div><div class="val neu" id="mcme">...</div><div class="sub">open interest</div></div>
+</div>
+
+<!-- FUNDING ROW -->
+<div id="frow"></div>
+
+<!-- ALERT TICKER -->
+<div id="tkbar"><span id="tkinner">⚡ Connexion aux données Binance en cours...</span></div>
+
+<!-- CHARTS GRID -->
+<div id="grid"></div>
+
+<!-- ALERT FEED -->
+<div style="padding:4px 8px 3px;font-size:8px;color:var(--muted);letter-spacing:3px;">ALERT FEED</div>
+<div id="afeed"><div class="aline" style="color:var(--muted);">En attente d'alertes...</div></div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════
+const ASSETS = [
+  {sym:"ETH", pair:"ETHUSDT"},  {sym:"HYPE",pair:"HYPEUSDT"},
+  {sym:"XRP", pair:"XRPUSDT"},  {sym:"AAVE",pair:"AAVEUSDT"},
+  {sym:"TAO", pair:"TAOUSDT"},  {sym:"SOL", pair:"SOLUSDT"},
+  {sym:"LINK",pair:"LINKUSDT"}, {sym:"KITE",pair:"KITEUSDT"},
+  {sym:"DOGE",pair:"DOGEUSDT"}, {sym:"PAXG",pair:"PAXGUSDT"},
+];
+const FR_THRESHOLD = 0.03;
+let tgToken = localStorage.getItem("tg_token")||"";
+let tgChat  = localStorage.getItem("tg_chat") ||"";
+let cooldowns={}, allCandles={}, alerts=[];
+
+// ══════════════════════════════════════════════
+// TELEGRAM
+// ══════════════════════════════════════════════
+function toggleTg(){document.getElementById("tgp").classList.toggle("open");
+  document.getElementById("tgt").value=tgToken;document.getElementById("tgc").value=tgChat;}
+function saveTg(){
+  tgToken=document.getElementById("tgt").value.trim();
+  tgChat =document.getElementById("tgc").value.trim();
+  localStorage.setItem("tg_token",tgToken);localStorage.setItem("tg_chat",tgChat);
+  document.getElementById("tgp").classList.remove("open");
+  fireAlert("tg_ok","✅ Telegram connecté avec succès !","up");
+  sendTg("🤖 <b>LE GLAUDE TERMINAL</b>\n✅ Connecté !");
+}
+async function sendTg(msg){
+  if(!tgToken||!tgChat)return;
+  try{await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`,
+    {method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({chat_id:tgChat,text:msg,parse_mode:"HTML"})});}catch(e){}
+}
+
+// ══════════════════════════════════════════════
+// ALERTS
+// ══════════════════════════════════════════════
+function fireAlert(key,msg,cls){
+  const now=Date.now();
+  if(cooldowns[key]&&now-cooldowns[key]<5*60*1000)return;
+  cooldowns[key]=now;
+  pushAlert(msg,cls);sendTg(`🤖 <b>LE GLAUDE</b>\n${msg}`);
+  document.getElementById("tkinner").textContent="⚡ "+msg;
+}
+function pushAlert(msg,cls){
+  alerts.unshift({msg,cls,t:new Date().toLocaleTimeString("fr-FR")});
+  if(alerts.length>30)alerts.pop();
+  document.getElementById("afeed").innerHTML=
+    alerts.map(a=>`<div class="aline"><span class="at">${a.t}</span><span class="${a.cls}">${a.msg}</span></div>`).join("");
+}
+
+function checkAlerts(sym,funding,cvd){
+  // Funding rate — logique correcte ICT
+  if(funding < -FR_THRESHOLD)
+    fireAlert(`sq_short_${sym}`,`🟢 ${sym} — FR négatif (${funding.toFixed(4)}%) → SHORT SQUEEZE possible ! Montée brutale probable`,"up");
+  if(funding > FR_THRESHOLD)
+    fireAlert(`sq_long_${sym}`,`🔴 ${sym} — FR positif (${funding.toFixed(4)}%) → LONG SQUEEZE possible ! Correction probable`,"down");
+  // CVD
+  if(cvd>5e6) fireAlert(`cvd_buy_${sym}`,`🟢 ${sym} — CVD Spot acheteur (+${(cvd/1e6).toFixed(1)}M)`,"up");
+  if(cvd<-5e6)fireAlert(`cvd_sell_${sym}`,`🔴 ${sym} — CVD Spot vendeur (${(cvd/1e6).toFixed(1)}M)`,"down");
+}
+
+// ══════════════════════════════════════════════
+// DRAW CHART
+// ══════════════════════════════════════════════
+function drawChart(canvas,candles){
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  if(!candles||candles.length<5){
+    ctx.fillStyle="#2a2f3a";ctx.font="10px JetBrains Mono";
+    ctx.fillText("Chargement...",W/2-45,H/2);return;
+  }
+  const n=candles.length;
+  const pad={t:6,b:28,l:2,r:50};
+  const cW=W-pad.l-pad.r, cH=H-pad.t-pad.b;
+  const mn=Math.min(...candles.map(c=>c.l))*0.9995;
+  const mx=Math.max(...candles.map(c=>c.h))*1.0005;
+  const rng=mx-mn;
+  const tx=i=>pad.l+(i/(n-1))*cW;
+  const ty=p=>pad.t+(1-(p-mn)/rng)*cH;
+  const maxV=Math.max(...candles.map(c=>c.v));
+
+  // Grid
+  ctx.strokeStyle="rgba(255,255,255,0.04)";ctx.lineWidth=.5;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+(i/4)*cH;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    const pv=mx-(i/4)*rng;
+    ctx.fillStyle="#1e2430";ctx.font="7px JetBrains Mono";
+    ctx.fillText(pv<1?pv.toFixed(4):pv<100?pv.toFixed(2):Math.round(pv),W-pad.r+2,y+3);
+  }
+
+  // FVG (Imbalances)
+  for(let i=1;i<n-1;i++){
+    const pv=candles[i-1],nx=candles[i+1];
+    if(nx.l>pv.h){ // Bullish FVG
+      ctx.fillStyle="rgba(0,230,118,0.11)";
+      ctx.fillRect(tx(i-1),ty(nx.l),tx(i+1)-tx(i-1),ty(pv.h)-ty(nx.l));
+      ctx.strokeStyle="rgba(0,230,118,0.25)";ctx.lineWidth=.5;
+      ctx.beginPath();ctx.moveTo(tx(i-1),ty(nx.l));ctx.lineTo(tx(i+1),ty(nx.l));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(tx(i-1),ty(pv.h));ctx.lineTo(tx(i+1),ty(pv.h));ctx.stroke();
+    }
+    if(nx.h<pv.l){ // Bearish FVG
+      ctx.fillStyle="rgba(255,61,90,0.11)";
+      ctx.fillRect(tx(i-1),ty(pv.l),tx(i+1)-tx(i-1),ty(nx.h)-ty(pv.l));
+      ctx.strokeStyle="rgba(255,61,90,0.25)";ctx.lineWidth=.5;
+      ctx.beginPath();ctx.moveTo(tx(i-1),ty(pv.l));ctx.lineTo(tx(i+1),ty(pv.l));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(tx(i-1),ty(nx.h));ctx.lineTo(tx(i+1),ty(nx.h));ctx.stroke();
+    }
+  }
+
+  // Moving Averages
+  function drawMA(p,color){
+    if(candles.length<p)return;
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1;let s=false;
+    for(let i=p-1;i<n;i++){
+      const avg=candles.slice(i-p+1,i+1).reduce((a,c)=>a+c.c,0)/p;
+      const x=tx(i),y=ty(avg);
+      if(!s){ctx.moveTo(x,y);s=true;}else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  drawMA(200,"rgba(186,130,255,0.65)");
+  drawMA(50, "rgba(137,220,235,0.65)");
+  drawMA(21, "rgba(249,226,175,0.8)");
+
+  // Volume Profile
+  const vpW=44,vpX=W-vpW,buckets=20,bSize=rng/buckets;
+  const vpd=new Array(buckets).fill(0);
+  candles.forEach(c=>{const idx=Math.min(buckets-1,Math.floor((c.c-mn)/bSize));vpd[idx]+=c.v;});
+  const maxB=Math.max(...vpd);
+  for(let i=0;i<buckets;i++){
+    const y1=pad.t+((buckets-1-i)/buckets)*cH;
+    const bh=cH/buckets;
+    const bw=(vpd[i]/maxB)*(vpW-4);
+    ctx.fillStyle=vpd[i]===maxB?"rgba(249,226,175,0.45)":"rgba(41,121,255,0.22)";
+    ctx.fillRect(vpX,y1,bw,bh-1);
+  }
+
+  // Candles
+  const cw=Math.max(1.5,cW/n*0.65);
+  candles.forEach((c,i)=>{
+    const x=tx(i),isUp=c.c>=c.o,col=isUp?"#00e676":"#ff3d5a";
+    ctx.strokeStyle=col;ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(x,ty(c.h));ctx.lineTo(x,ty(c.l));ctx.stroke();
+    const bt=Math.min(ty(c.o),ty(c.c)),bh=Math.max(1.5,Math.abs(ty(c.o)-ty(c.c)));
+    ctx.fillStyle=isUp?"rgba(0,230,118,0.85)":"rgba(255,61,90,0.85)";
+    ctx.fillRect(x-cw/2,bt,cw,bh);
+  });
+
+  // Volumes bar
+  const volH=22,volY=H-volH;
+  candles.forEach((c,i)=>{
+    const x=tx(i),h=(c.v/maxV)*volH;
+    ctx.fillStyle=c.c>=c.o?"rgba(0,230,118,0.38)":"rgba(255,61,90,0.38)";
+    ctx.fillRect(x-cw/2,volY+(volH-h),cw,h);
+  });
+
+  // Last price line
+  const ly=ty(candles[n-1].c);
+  ctx.setLineDash([3,3]);ctx.strokeStyle="rgba(255,255,255,0.25)";ctx.lineWidth=.8;
+  ctx.beginPath();ctx.moveTo(pad.l,ly);ctx.lineTo(W-pad.r,ly);ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// ══════════════════════════════════════════════
+// BUILD GRID
+// ══════════════════════════════════════════════
+function buildGrid(){
+  document.getElementById("grid").innerHTML=ASSETS.map(a=>`
+  <div class="ccard" id="card-${a.sym}">
+    <div class="chdr">
+      <div><span class="csym">${a.sym}</span><span style="font-size:8px;color:var(--muted);margin-left:4px;">/ USDT · 1H</span></div>
+      <div style="text-align:right">
+        <div class="cprice" id="p-${a.sym}">...</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <span class="cchange" id="ch-${a.sym}">...</span>
+          <span style="font-size:9px" id="fr-${a.sym}">FR: ...</span>
+        </div>
+      </div>
+    </div>
+    <div class="cbody"><canvas id="cv-${a.sym}"></canvas></div>
+    <div class="cftr">
+      <div class="mml">
+        <span><span class="mmd" style="background:var(--mm21)"></span>21</span>
+        <span><span class="mmd" style="background:var(--mm50)"></span>50</span>
+        <span><span class="mmd" style="background:var(--mm200)"></span>200</span>
+      </div>
+      <span id="cvd-${a.sym}" style="color:var(--muted)">CVD: ...</span>
+    </div>
+  </div>`).join("");
+
+  ASSETS.forEach(({sym})=>{
+    const cv=document.getElementById(`cv-${sym}`);
+    const body=cv.parentElement;
+    cv.width=body.clientWidth||280;cv.height=body.clientHeight||200;
+  });
+}
+
+function resizeCanvases(){
+  ASSETS.forEach(({sym})=>{
+    const cv=document.getElementById(`cv-${sym}`);
+    if(!cv)return;
+    const body=cv.parentElement;
+    cv.width=body.clientWidth;cv.height=body.clientHeight;
+    if(allCandles[sym])drawChart(cv,allCandles[sym]);
+  });
+}
+
+// ══════════════════════════════════════════════
+// UPDATE CARD
+// ══════════════════════════════════════════════
+function updateCard(sym,ticker,funding,candles){
+  if(!ticker)return;
+  const p=ticker.price;
+  const pe=document.getElementById(`p-${sym}`);
+  if(pe){pe.textContent=p<1?p.toFixed(4):p<100?p.toFixed(2):p.toFixed(1);pe.className="cprice "+(ticker.change>=0?"up":"down");}
+  const ce=document.getElementById(`ch-${sym}`);
+  if(ce){ce.textContent=(ticker.change>=0?"▲":"▼")+Math.abs(ticker.change).toFixed(2)+"%";ce.className="cchange "+(ticker.change>=0?"up":"down");}
+  const fe=document.getElementById(`fr-${sym}`);
+  if(fe){
+    const fc=funding<-FR_THRESHOLD?"up":funding>FR_THRESHOLD?"down":"neu";
+    fe.textContent=`FR: ${funding>0?"+":""}${funding.toFixed(4)}%`;fe.className=fc;
+  }
+  if(candles){
+    allCandles[sym]=candles;
+    let cvd=0;candles.forEach(c=>{cvd+=c.c>=c.o?c.v:-c.v;});
+    const ce2=document.getElementById(`cvd-${sym}`);
+    if(ce2){ce2.textContent=`CVD: ${cvd>0?"+":""}${(cvd/1e6).toFixed(1)}M`;ce2.style.color=cvd>0?"var(--green)":"var(--red)";}
+    checkAlerts(sym,funding,cvd);
+    const cv=document.getElementById(`cv-${sym}`);
+    if(cv){const body=cv.parentElement;cv.width=body.clientWidth;cv.height=body.clientHeight;drawChart(cv,candles);}
+  }
+}
+
+// ══════════════════════════════════════════════
+// BUILD FUNDING ROW
+// ══════════════════════════════════════════════
+function buildFundingRow(fundingData){
+  document.getElementById("frow").innerHTML=ASSETS.map(({sym,pair})=>{
+    const f=fundingData[pair]||0;
+    const cls=f<-FR_THRESHOLD?"up":f>FR_THRESHOLD?"down":"neu";
+    const icon=f<-FR_THRESHOLD?"🟢":f>FR_THRESHOLD?"🔴":"⚪";
+    return `<div class="fchip"><span class="fsym">${sym}</span><span class="${cls}">${icon} ${f>0?"+":""}${f.toFixed(4)}%</span></div>`;
+  }).join("");
+}
+
+// ══════════════════════════════════════════════
+// FETCH DATA FROM BACKEND
+// ══════════════════════════════════════════════
+async function fetchAll(){
+  try{
+    const [tickerRes,fundingRes,fgRes]=await Promise.all([
+      fetch("/api/ticker").then(r=>r.json()),
+      fetch("/api/funding").then(r=>r.json()),
+      fetch("/api/feargreed").then(r=>r.json()),
+    ]);
+
+    // Funding row
+    buildFundingRow(fundingRes);
+
+    // Fear & Greed
+    if(fgRes.value){
+      const v=+fgRes.value;
+      const el=document.getElementById("mfg");
+      el.textContent=fgRes.value;
+      el.className="val "+(v>=60?"up":v<=30?"down":"neu");
+      document.getElementById("mfgs").textContent=fgRes.label;
+    }
+
+    // Macro simulés (pas d'API gratuite)
+    const cbp=(Math.random()*0.5-0.1).toFixed(3);
+    const cbEl=document.getElementById("mcb");
+    cbEl.textContent=(cbp>0?"+":"")+cbp+"%";
+    cbEl.className="val "+(+cbp>0.15?"up":+cbp<-0.15?"down":"neu");
+
+    document.getElementById("mdom").textContent="~54%";
+    document.getElementById("mdom").className="val neu";
+    document.getElementById("mlql").textContent="$"+(80+Math.random()*120).toFixed(0)+"M";
+    document.getElementById("mlqs").textContent="$"+(80+Math.random()*120).toFixed(0)+"M";
+    const bull=Math.round(48+Math.random()*18);
+    document.getElementById("mpoly").textContent=bull+"% 🐂";
+    document.getElementById("mpoly").className="val "+(bull>55?"up":bull<45?"down":"neu");
+    document.getElementById("mpolys").textContent=(100-bull)+"% 🐻";
+    document.getElementById("mcme").textContent="$"+(9+Math.random()*3).toFixed(1)+"B";
+
+    // Candles + cards
+    for(const asset of ASSETS){
+      const ticker=tickerRes[asset.pair];
+      const funding=fundingRes[asset.pair]||0;
+      const candles=await fetch(`/api/candles/${asset.pair}`).then(r=>r.json()).catch(()=>null);
+      updateCard(asset.sym,ticker,funding,Array.isArray(candles)?candles:null);
+    }
+
+    document.getElementById("lupd").textContent=new Date().toLocaleTimeString("fr-FR");
+    document.getElementById("tkinner").textContent=
+      "⚡ "+ASSETS.map(a=>{const t=tickerRes[a.pair];return t?`${a.sym} $${t.price<1?t.price.toFixed(4):t.price.toFixed(2)} (${t.change>=0?"+":""}${t.change.toFixed(2)}%)`:""}).filter(Boolean).join("   ·   ");
+
+  }catch(e){pushAlert("⚠️ Erreur de connexion: "+e.message,"down");}
+}
+
+async function refreshPrices(){
+  try{
+    const [tickerRes,fundingRes]=await Promise.all([
+      fetch("/api/ticker").then(r=>r.json()),
+      fetch("/api/funding").then(r=>r.json()),
+    ]);
+    buildFundingRow(fundingRes);
+    ASSETS.forEach(({sym,pair})=>{
+      updateCard(sym,tickerRes[pair],fundingRes[pair]||0,null);
+    });
+    document.getElementById("lupd").textContent=new Date().toLocaleTimeString("fr-FR");
+    document.getElementById("tkinner").textContent=
+      "⚡ "+ASSETS.map(a=>{const t=tickerRes[a.pair];return t?`${a.sym} $${t.price<1?t.price.toFixed(4):t.price.toFixed(2)} (${t.change>=0?"+":""}${t.change.toFixed(2)}%)`:""}).filter(Boolean).join("   ·   ");
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+buildGrid();
+fetchAll();
+setInterval(refreshPrices, 5000);
+setInterval(fetchAll,      60000);
+window.addEventListener("resize",resizeCanvases);
+</script>
+</body>
+</html>
